@@ -1,0 +1,131 @@
+<!DOCTYPE html><html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ventas Inteligentes</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #0f172a;
+      color: white;
+    }
+    h1 {
+      text-align: center;
+    }
+    .card {
+      background: #1e293b;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+    }
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 8px;
+      border: none;
+    }
+    button {
+      background: #22c55e;
+      color: black;
+      font-weight: bold;
+    }
+    table {
+      width: 100%;
+      margin-top: 15px;
+      border-collapse: collapse;
+    }
+    td, th {
+      border: 1px solid #334155;
+      padding: 8px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body><h1>Sistema de Ventas con IA</h1><div class="card">
+  <input id="producto" placeholder="Producto">
+  <input id="cantidad" type="number" placeholder="Cantidad">
+  <input id="precio" type="number" placeholder="Precio">
+  <button onclick="agregarVenta()">Agregar Venta</button>
+</div><div class="card">
+  <button onclick="analizar()">Generar Análisis</button>
+  <p id="resultado"></p>
+</div><div class="card">
+  <table id="tabla">
+    <thead>
+      <tr>
+        <th>Producto</th>
+        <th>Cantidad</th>
+        <th>Precio</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div><script>
+let ventas = [];
+
+function agregarVenta() {
+  const producto = document.getElementById('producto').value.toLowerCase();
+  const cantidad = parseInt(document.getElementById('cantidad').value);
+  const precio = parseFloat(document.getElementById('precio').value);
+
+  if (!producto || cantidad <= 0 || precio <= 0) {
+    alert('Datos inválidos');
+    return;
+  }
+
+  ventas.push({ producto, cantidad, precio });
+
+  actualizarTabla();
+
+  document.getElementById('producto').value = '';
+  document.getElementById('cantidad').value = '';
+  document.getElementById('precio').value = '';
+}
+
+function actualizarTabla() {
+  const tbody = document.querySelector('#tabla tbody');
+  tbody.innerHTML = '';
+
+  ventas.forEach(v => {
+    const fila = `<tr>
+      <td>${v.producto}</td>
+      <td>${v.cantidad}</td>
+      <td>${v.precio}</td>
+    </tr>`;
+    tbody.innerHTML += fila;
+  });
+}
+
+function analizar() {
+  if (ventas.length === 0) {
+    document.getElementById('resultado').innerText = 'Sin datos';
+    return;
+  }
+
+  let resumen = {};
+
+  ventas.forEach(v => {
+    if (!resumen[v.producto]) {
+      resumen[v.producto] = 0;
+    }
+    resumen[v.producto] += v.cantidad;
+  });
+
+  let topProducto = '';
+  let max = 0;
+
+  for (let p in resumen) {
+    if (resumen[p] > max) {
+      max = resumen[p];
+      topProducto = p;
+    }
+  }
+
+  document.getElementById('resultado').innerText =
+    `Producto estrella: ${topProducto} | Ventas: ${max}`;
+}
+</script></body>
+</html>
